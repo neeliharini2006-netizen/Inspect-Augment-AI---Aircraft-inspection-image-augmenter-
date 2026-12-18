@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>InspectAugment AI | Aircraft Inspection Image Augmenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2l3 11 11 4v3l-11-1-1 7 4 3v2l-6-2-6 2v-2l4-3-1-7-11 1v-3l11-4z" fill="currentColor"/></svg>
+    <span>Inspect<b>Augment</b> AI</span>
+  </a>
+  <nav>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#augment">Augment</a>
+    <a href="#detect">Detect</a>
+    <a href="#dcgan">DCGAN</a>
+    <a href="#report">Report</a>
+  </nav>
+  <span class="status"><i></i> SYSTEM ONLINE</span>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <canvas id="heroBg"></canvas>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="eyebrow">GENERATIVE AI · AVIATION MAINTENANCE · DATA AUGMENTATION</p>
+      <h1>Teach inspection models to find <span class="glow">rare defects</span> — without waiting for them to happen.</h1>
+      <p class="lead">Real defect images are scarce because rigorous maintenance catches problems early. InspectAugment AI expands a handful of inspection images into a large, realistic, labelled training set for defect-detection models.</p>
+      <div class="cta">
+        <a class="btn primary" href="#augment">Launch Workbench</a>
+        <button class="btn ghost" id="runDemo">▶ Run full demo</button>
+      </div>
+    </div>
+    <div class="radar" aria-hidden="true">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="sweep"></div>
+      <svg class="plane" viewBox="0 0 64 64"><path d="M32 4l4 18 22 10v5l-22-4-2 14 8 6v4l-10-3-10 3v-4l8-6-2-14-22 4v-5l22-10z" fill="currentColor"/></svg>
+      <span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span id="kpiGen">0</span><label>Images generated</label></div>
+    <div class="kpi"><span id="kpiDef">0</span><label>Defects detected</label></div>
+    <div class="kpi"><span id="kpiGan">0</span><label>DCGAN patches</label></div>
+    <div class="kpi"><span id="kpiRep">0</span><label>Reports issued</label></div>
+  </div>
+</section>
+
+<!-- ============ PIPELINE ============ -->
+<section id="pipeline" class="section">
+  <div class="sec-head"><span class="tag">01</span><h2>System pipeline</h2><p>Four modules working as one inspection-data factory.</p></div>
+  <div class="pipe">
+    <div class="step"><div class="ico">▣</div><h3>Source</h3><p>Load a sample component or upload your own inspection image.</p></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="ico">⟲</div><h3>Augment</h3><p>Realistic rotation, lighting, noise, blur and injected defects, all auto-labelled.</p></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="ico">◎</div><h3>Detect</h3><p>AI-based defect detection with bounding boxes, class and confidence.</p></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="ico">✦</div><h3>DCGAN</h3><p>Generative adversarial network synthesises brand-new defect patches.</p></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="ico">☰</div><h3>Report</h3><p>One-click automatic inspection report, printable as PDF.</p></div>
+  </div>
+</section>
+
+<!-- ============ AUGMENT ============ -->
+<section id="augment" class="section">
+  <div class="sec-head"><span class="tag">02</span><h2>Augmentation lab</h2><p>Choose a source, tune the variation, generate a labelled dataset.</p></div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h3 class="ph">Source image</h3>
+      <div class="row">
+        <label class="fld">Sample component
+          <select id="sampleType">
+            <option value="fuselage">Fuselage skin panel</option>
+            <option value="blade">Turbine blade (close-up)</option>
+            <option value="strut">Landing-gear strut</option>
+          </select>
+        </label>
+        <button class="btn small" id="btnSample">Load sample</button>
+        <label class="btn small ghost">Upload image<input type="file" id="fileIn" accept="image/*" hidden /></label>
+      </div>
+      <div class="canvas-wrap"><canvas id="srcCanvas" width="640" height="420"></canvas><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></div>
+      <p class="hint" id="srcInfo">No image loaded.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="ph">Augmentation controls</h3>
+      <div class="ctl-grid">
+        <label class="chk"><input type="checkbox" id="oFlip" checked /> Flip</label>
+        <label class="chk"><input type="checkbox" id="oRot" checked /> Rotate / zoom</label>
+        <label class="chk"><input type="checkbox" id="oBright" checked /> Brightness / contrast</label>
+        <label class="chk"><input type="checkbox" id="oNoise" checked /> Sensor noise</label>
+        <label class="chk"><input type="checkbox" id="oBlur" checked /> Motion / focus blur</label>
+        <label class="chk"><input type="checkbox" id="oLight" checked /> Hangar lighting</label>
+      </div>
+      <label class="slider">Variation intensity <output id="vInt">0.50</output><input type="range" id="intensity" min="0" max="1" step="0.05" value="0.5" /></label>
+      <label class="slider">Number of variants <output id="vNum">12</output><input type="range" id="numVar" min="4" max="48" step="4" value="12" /></label>
+
+      <h4 class="sub">Synthetic defect injection</h4>
+      <div class="ctl-grid">
+        <label class="chk"><input type="checkbox" class="dtype" value="crack" checked /> Crack</label>
+        <label class="chk"><input type="checkbox" class="dtype" value="corrosion" checked /> Corrosion</label>
+        <label class="chk"><input type="checkbox" class="dtype" value="dent" checked /> Dent</label>
+        <label class="chk"><input type="checkbox" class="dtype" value="scratch" checked /> Scratch</label>
+      </div>
+      <label class="slider">Defects per image (max) <output id="vDef">2</output><input type="range" id="maxDef" min="0" max="4" step="1" value="2" /></label>
+
+      <div class="row">
+        <button class="btn primary" id="btnGen">⚙ Generate dataset</button>
+        <button class="btn ghost" id="btnZip" disabled>⬇ Download .zip</button>
+      </div>
+      <p class="hint">ZIP contains the images plus YOLO-format label files, ready for a defect-detection model.</p>
+    </div>
+  </div>
+
+  <div class="panel wide">
+    <div class="ph-row"><h3 class="ph">Generated variants</h3>
+      <label class="chk"><input type="checkbox" id="showBoxes" checked /> Show auto-labels</label>
+      <span class="hint" id="genInfo">Click “Generate dataset”.</span></div>
+    <div id="gallery" class="gallery"></div>
+  </div>
+</section>
+
+<!-- ============ DETECT ============ -->
+<section id="detect" class="section">
+  <div class="sec-head"><span class="tag">03</span><h2>AI defect detection</h2><p>Scan an image and locate cracks, corrosion, dents and scratches.</p></div>
+  <div class="grid-2">
+    <div class="panel">
+      <h3 class="ph">Scanner</h3>
+      <div class="row">
+        <label class="fld">Image to scan
+          <select id="detSource">
+            <option value="src">Source image</option>
+            <option value="variant">Selected variant (click one in gallery)</option>
+            <option value="defective">Source + injected defects</option>
+          </select>
+        </label>
+      </div>
+      <label class="slider">Detection sensitivity <output id="vSens">0.75</output><input type="range" id="sens" min="0.1" max="1" step="0.05" value="0.75" /></label>
+      <div class="row">
+        <button class="btn primary" id="btnDetect">◎ Run detection</button>
+        <label class="chk"><input type="checkbox" id="showHeat" /> Show anomaly heat-map</label>
+      </div>
+      <div class="scanbox">
+        <div class="canvas-wrap"><canvas id="detCanvas" width="640" height="420"></canvas>
+          <div class="scanline" id="scanline"></div>
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></div>
+      </div>
+      <p class="hint">Detector: multi-scale anomaly map (local-background subtraction + Sobel edges) → region proposals → feature-based classifier (shape, colour, shading). You can swap in a trained CNN later — see README.</p>
+    </div>
+    <div class="panel">
+      <h3 class="ph">Findings</h3>
+      <div id="findings" class="findings"><p class="hint">Run a detection to see results.</p></div>
+      <div class="legend">
+        <span><i style="background:#f43f5e"></i>Crack</span>
+        <span><i style="background:#fb923c"></i>Corrosion</span>
+        <span><i style="background:#a78bfa"></i>Dent</span>
+        <span><i style="background:#22d3ee"></i>Scratch</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DCGAN ============ -->
+<section id="dcgan" class="section">
+  <div class="sec-head"><span class="tag">04</span><h2>Generative AI · DCGAN</h2><p>A Deep Convolutional GAN learns what real defects look like and synthesises new ones.</p></div>
+  <div class="grid-2">
+    <div class="panel">
+      <h3 class="ph">DCGAN architecture</h3>
+      <svg viewBox="0 0 560 250" class="arch" role="img" aria-label="DCGAN generator and discriminator diagram">
+        <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#22d3ee"/></marker></defs>
+        <text x="10" y="18" class="at">GENERATOR  (noise z → fake defect patch)</text>
+        <g class="ab">
+          <rect x="10" y="30" width="70" height="44" rx="6"/><text x="45" y="50" text-anchor="middle">z</text><text x="45" y="64" text-anchor="middle" class="as">100-d</text>
+          <rect x="105" y="26" width="62" height="52" rx="6"/><text x="136" y="48" text-anchor="middle">ConvT</text><text x="136" y="62" text-anchor="middle" class="as">4×4×512</text>
+          <rect x="192" y="26" width="62" height="52" rx="6"/><text x="223" y="48" text-anchor="middle">ConvT</text><text x="223" y="62" text-anchor="middle" class="as">8×8×256</text>
+          <rect x="279" y="26" width="62" height="52" rx="6"/><text x="310" y="48" text-anchor="middle">ConvT</text><text x="310" y="62" text-anchor="middle" class="as">16×16×128</text>
+          <rect x="366" y="26" width="62" height="52" rx="6"/><text x="397" y="48" text-anchor="middle">ConvT</text><text x="397" y="62" text-anchor="middle" class="as">32×32×64</text>
+          <rect x="453" y="26" width="92" height="52" rx="6" class="hl"/><text x="499" y="48" text-anchor="middle">Fake patch</text><text x="499" y="62" text-anchor="middle" class="as">64×64×3</text>
+        </g>
+        <g stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ah)"><line x1="80" y1="52" x2="103" y2="52"/><line x1="167" y1="52" x2="190" y2="52"/><line x1="254" y1="52" x2="277" y2="52"/><line x1="341" y1="52" x2="364" y2="52"/><line x1="428" y1="52" x2="451" y2="52"/></g>
+        <text x="10" y="138" class="at">DISCRIMINATOR  (real vs fake)</text>
+        <g class="ab">
+          <rect x="10" y="150" width="92" height="52" rx="6"/><text x="56" y="172" text-anchor="middle">Real / Fake</text><text x="56" y="186" text-anchor="middle" class="as">64×64×3</text>
+          <rect x="130" y="150" width="62" height="52" rx="6"/><text x="161" y="172" text-anchor="middle">Conv</text><text x="161" y="186" text-anchor="middle" class="as">32×32×64</text>
+          <rect x="220" y="150" width="62" height="52" rx="6"/><text x="251" y="172" text-anchor="middle">Conv</text><text x="251" y="186" text-anchor="middle" class="as">16×16×128</text>
+          <rect x="310" y="150" width="62" height="52" rx="6"/><text x="341" y="172" text-anchor="middle">Conv</text><text x="341" y="186" text-anchor="middle" class="as">8×8×256</text>
+          <rect x="400" y="150" width="62" height="52" rx="6"/><text x="431" y="172" text-anchor="middle">Conv</text><text x="431" y="186" text-anchor="middle" class="as">4×4×512</text>
+          <rect x="490" y="150" width="55" height="52" rx="6" class="hl"/><text x="517" y="172" text-anchor="middle">σ</text><text x="517" y="186" text-anchor="middle" class="as">0 … 1</text>
+        </g>
+        <g stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ah)"><line x1="102" y1="176" x2="128" y2="176"/><line x1="192" y1="176" x2="218" y2="176"/><line x1="282" y1="176" x2="308" y2="176"/><line x1="372" y1="176" x2="398" y2="176"/><line x1="462" y1="176" x2="488" y2="176"/></g>
+        <text x="10" y="236" class="as">BatchNorm+ReLU (G) · BatchNorm+LeakyReLU (D) · Adam 2e-4 · BCE loss</text>
+      </svg>
+      <div class="row">
+        <button class="btn primary" id="btnTrain">▶ Train DCGAN (live demo)</button>
+        <button class="btn ghost" id="btnSynth">✦ Generate defect patches</button>
+      </div>
+      <label class="slider">Epoch <output id="vEpoch">0 / 60</output><input type="range" id="epochBar" min="0" max="60" value="0" disabled /></label>
+      <p class="hint demo-note"><b>Demo mode:</b> the browser animates GAN training and synthesises patches procedurally so the website works offline. To train a <em>real</em> DCGAN on your own images, run <code>ml/dcgan_train.py</code> (PyTorch) — see README.</p>
+    </div>
+    <div class="panel">
+      <h3 class="ph">Training monitor</h3>
+      <canvas id="lossChart" width="520" height="190"></canvas>
+      <div class="chart-legend"><span><i style="background:#22d3ee"></i>Generator loss</span><span><i style="background:#fbbf24"></i>Discriminator loss</span></div>
+      <h3 class="ph" style="margin-top:14px">Synthetic defect patches</h3>
+      <div id="ganGrid" class="gan-grid"></div>
+      <div class="row"><button class="btn small ghost" id="btnPatchToSrc" disabled>Paste a patch onto source image</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section id="report" class="section">
+  <div class="sec-head"><span class="tag">05</span><h2>Automatic inspection report</h2><p>Generated from the latest detection run — print it or download it.</p></div>
+  <div class="panel wide">
+    <div class="row">
+      <label class="fld">Aircraft / component ID <input type="text" id="repAc" value="VT-IAI · Fuselage panel 4R" /></label>
+      <label class="fld">Inspector <input type="text" id="repInsp" value="Maintenance Engineer" /></label>
+      <button class="btn primary" id="btnReport">☰ Generate report</button>
+      <button class="btn ghost" id="btnPrint" disabled>🖨 Print / Save PDF</button>
+      <button class="btn ghost" id="btnHtml" disabled>⬇ HTML</button>
+      <button class="btn ghost" id="btnJson" disabled>⬇ JSON</button>
+    </div>
+    <div id="reportOut" class="report-empty">Run a detection first, then generate the report.</div>
+  </div>
+</section>
+
+<footer>
+  <p><b>InspectAugment AI</b> · Gen-AI project · Data Augmentation for Aviation inspection</p>
+  <p class="hint">Educational prototype. Not certified for airworthiness decisions; all findings must be verified by qualified personnel.</p>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/imaging.js"></script>
+<script src="js/detect.js"></script>
+<script src="js/gan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
